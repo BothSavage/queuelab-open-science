@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueLab.science — 真实世界排队悖论交互式开放科学实验室</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2e;
+      --panel-2: #18233d;
+      --border: #263455;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --c-fifo: #10b981;
+      --c-jsq: #38bdf8;
+      --c-rand: #f59e0b;
+      --c-prio: #f43f5e;
+      --urgent: #fb7185;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #162242 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #1e2d4f; }
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.primary:hover { filter: brightness(1.1); }
+    button.active-tab {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      gap: 20px;
+    }
+    .controls-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .preset-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .preset-label { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+    }
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+    .ctrl label strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    select, input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+    }
+    .rho-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+    }
+    .rho-pill.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .rho-pill.danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+    .policy-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .policy-head {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(24, 35, 61, 0.55);
+    }
+    .policy-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .policy-sub { font-size: 0.76rem; color: var(--muted); }
+    canvas.sim-canvas {
+      width: 100%;
+      height: 215px;
+      display: block;
+      background: #0d1426;
+    }
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.65);
+    }
+    .m-cell {
+      padding: 8px 6px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .m-cell:last-child { border-right: none; }
+    .m-label { font-size: 0.68rem; color: var(--muted); display: block; }
+    .m-val { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+    }
+    .card .sub {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    svg.chart { width: 100%; height: 240px; display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: rgba(24, 35, 61, 0.5); }
+    .sig {
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+    .sig-star { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .sig-ns { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .legend-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .insight-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      font-size: 0.84rem;
+      color: #dbeafe;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 12px 24px 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>
+        QueueLab.science
+        <span class="badge">AIPOCH 2026 Open-Science</span>
+      </h1>
+      <p>真实世界排队悖论交互实验室：单队蛇形队列 vs. 多队并行 vs. 优先级分诊（同源随机流 CRN 实时对比）</p>
+    </div>
+    <div class="header-actions">
+      <button id="btn-toggle" class="primary">暂停仿真</button>
+      <button id="btn-reset">重置时钟</button>
+      <button id="btn-speed">速度: 4x</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Controls -->
+    <section class="controls-card">
+      <div class="presets-row">
+        <div class="preset-group">
+          <span class="preset-label">论文场景预设:</span>
+          <button class="preset-btn active-tab" data-preset="cafe">☕ 咖啡馆 (M/M/c)</button>
+          <button class="preset-btn" data-preset="hospital">🏥 医院急诊 (重尾 CV=2.2)</button>
+          <button class="preset-btn" data-preset="transit">🚇 高峰交通 (高负载+弃队)</button>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span id="rho-indicator" class="rho-pill">负载率 ρ = 0.85</span>
+          <span style="font-size:0.8rem; color:var(--muted);">仿真时钟: <strong id="sim-clock" style="color:var(--text);">0.0 min</strong></span>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl">
+          <label>到达率 λ (人/分) <strong id="val-lambda">3.4</strong></label>
+          <input id="in-lambda" type="range" min="1.0" max="5.5" step="0.1" value="3.4" />
+        </div>
+        <div class="ctrl">
+          <label>单窗口服务率 μ (人/分) <strong id="val-mu">1.0</strong></label>
+          <input id="in-mu" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="ctrl">
+          <label>服务窗口数 c <strong id="val-servers">4</strong></label>
+          <input id="in-servers" type="range" min="2" max="6" step="1" value="4" />
+        </div>
+        <div class="ctrl">
+          <label>服务时间分布</label>
+          <select id="in-dist">
+            <option value="exponential">指数分布 (M/M/c, CV=1.0)</option>
+            <option value="lognormal">对数正态重尾 (M/G/c)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label>重尾变异系数 CV <strong id="val-cv">2.2</strong></label>
+          <input id="in-cv" type="range" min="1.0" max="3.0" step="0.1" value="2.2" />
+        </div>
+        <div class="ctrl">
+          <label>弃队阈值 (总等待人数) <strong id="val-balk">16</strong></label>
+          <input id="in-balk" type="range" min="4" max="30" step="1" value="16" />
+        </div>
+        <div class="ctrl">
+          <label>并行队列允许换队 (Jockeying)</label>
+          <select id="in-jockey">
+            <option value="false">关闭 (不可换队)</option>
+            <option value="true">开启 (自动换至短队)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label>随机种子 (CRN Seed)</label>
+          <input id="in-seed" type="number" min="1" max="99999" value="2026" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2x2 Live Simulation Arena -->
+    <section class="sim-grid">
+      <div class="policy-card">
+        <div class="policy-head">
+          <div class="policy-title"><span class="dot" style="background:var(--c-fifo)"></span>Single-Queue Snake FIFO（单队蛇形）</div>
+          <span class="policy-sub">严格先来先服务 · 0% 被插队</span>
+        </div>
+        <canvas id="cv-single_fifo" class="sim-canvas"></canvas>
+        <div class="metrics-strip" id="m-single_fifo"></div>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-head">
+          <div class="policy-title"><span class="dot" style="background:var(--c-jsq)"></span>Parallel Shortest-Line（多队选最短 JSQ）</div>
+          <span class="policy-sub">加入最短窗口 · 可选换队</span>
+        </div>
+        <canvas id="cv-parallel_shortest" class="sim-canvas"></canvas>
+        <div class="metrics-strip" id="m-parallel_shortest"></div>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-head">
+          <div class="policy-title"><span class="dot" style="background:var(--c-rand)"></span>Parallel Random-Line（多队盲选）</div>
+          <span class="policy-sub">视线受阻/习惯选队 · 易堵车</span>
+        </div>
+        <canvas id="cv-parallel_random" class="sim-canvas"></canvas>
+        <div class="metrics-strip" id="m-parallel_random"></div>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-head">
+          <div class="policy-title"><span class="dot" style="background:var(--c-prio)"></span>Priority Triage（20% 急诊优先分诊）</div>
+          <span class="policy-sub">急诊优先 · 普通患者承担尾部代价</span>
+        </div>
+        <canvas id="cv-priority_triage" class="sim-canvas"></canvas>
+        <div class="metrics-strip" id="m-priority_triage"></div>
+      </div>
+    </section>
+
+    <!-- Live SVG Charts -->
+    <section class="charts-grid">
+      <div class="card">
+        <h2>实时等待时间分布直方图（Wait-Time Distribution）</h2>
+        <p class="sub">四条策略共享完全一致的顾客到达与服务时长流（Common Random Numbers），直观对比长尾分布差异。</p>
+        <svg id="svg-hist" class="chart" viewBox="0 0 640 240"></svg>
+        <div class="legend-row">
+          <span class="legend-item"><span class="dot" style="background:var(--c-fifo)"></span>Single FIFO</span>
+          <span class="legend-item"><span class="dot" style="background:var(--c-jsq)"></span>Parallel Shortest</span>
+          <span class="legend-item"><span class="dot" style="background:var(--c-rand)"></span>Parallel Random</span>
+          <span class="legend-item"><span class="dot" style="background:var(--c-prio)"></span>Priority Triage</span>
+          <span class="legend-item"><span class="dot" style="background:var(--urgent)"></span>画布中粉红圆点 = 急诊/高优顾客</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>公平性 vs. 尾部等待（Jain's Fairness & P95 Wait）</h2>
+        <p class="sub">Jain 公平指数越接近 1.0 越公平；被超车率（Overtake %）衡量后到者先接受服务的“心理不公”。</p>
+        <svg id="svg-bars" class="chart" viewBox="0 0 460 240"></svg>
+      </div>
+    </section>
+
+    <!-- Pre-computed 200-seed Monte Carlo Study -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2>可复现蒙特卡洛实验结果（200 Seeds × 4 Policies = 2,400 Runs）</h2>
+          <p class="sub" id="mc-source">数据源：<code>results/experiment_summary.json</code>（Welch's t-test 双侧显著性检验，基准策略 <code>single_fifo</code>）</p>
+        </div>
+        <div class="preset-group" id="mc-tabs">
+          <button class="mc-tab active-tab" data-idx="0">场景 1: 咖啡馆 M/M/c</button>
+          <button class="mc-tab" data-idx="1">场景 2: 医院重尾 CV=2.2</button>
+          <button class="mc-tab" data-idx="2">场景 3: 高峰交通 ρ=0.95</button>
+        </div>
+      </div>
+      <div id="mc-table-container"></div>
+      <div id="mc-insight" class="insight-box"></div>
+    </section>
+  </main>
+
+  <footer>
+    QueueLab.science · Pure Python 3 Stdlib + HTML5 Canvas/SVG · MIT License · Reproducible via <code>python3 -m sim.experiment</code>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. Deterministic PRNG (Mulberry32) + Box-Muller for Common Random Numbers
+    // =========================================================================
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function sampleExp(rng, rate) {
+      const u = Math.max(1e-12, 1.0 - rng());
+      return -Math.log(u) / rate;
+    }
+
+    function sampleNormal(rng) {
+      const u1 = Math.max(1e-12, rng());
+      const u2 = rng();
+      return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    }
+
+    function sampleService(rng, cfg) {
+      const mean = 1.0 / cfg.mu;
+      if (cfg.dist === "exponential") {
+        return sampleExp(rng, cfg.mu);
+      }
+      const sigmaSq = Math.log(1.0 + cfg.cv * cfg.cv);
+      const sigma = Math.sqrt(sigmaSq);
+      const muL = Math.log(mean) - 0.5 * sigmaSq;
+      return Math.exp(muL + sigma * sampleNormal(rng));
+    }
+
+    // =========================================================================
+    // 2. Live 4-Policy Queue Simulator Engine (Synchronized CRN Stream)
+    // =========================================================================
+    const POLICY_LIST = ["single_fifo", "parallel_shortest", "parallel_random", "priority_triage"];
+    const POLICY_COLORS = {
+      single_fifo: "#10b981",
+      parallel_shortest: "#38bdf8",
+      parallel_random: "#f59e0b",
+      priority_triage: "#f43f5e",
+    };
+    const POLICY_SHORT = {
+      single_fifo: "Single FIFO",
+      parallel_shortest: "Parallel JSQ",
+      parallel_random: "Parallel Rand",
+      priority_triage: "Priority Triage",
+    };
+
+    class PolicyWorld {
+      constructor(policy, cfg) {
+        this.policy = policy;
+        this.cfg = cfg;
+        this.servers = Array.from({ length: cfg.c }, () => null);
+        this.sharedQueue = [];
+        this.urgentQueue = [];
+        this.standardQueue = [];
+        this.lanes = Array.from({ length: cfg.c }, () => []);
+        this.arrivals = 0;
+        this.served = 0;
+        this.balked = 0;
+        this.waits = [];
+        this.servedRecords = []; // { arrival, start }
+        this.recentBalkFlash = 0;
+      }
+
+      totalWaiting() {
+        if (this.policy === "single_fifo") return this.sharedQueue.length;
+        if (this.policy === "priority_triage") return this.urgentQueue.length + this.standardQueue.length;
+        return this.lanes.reduce((acc, q) => acc + q.length, 0);
+      }
+
+      idleServer() {
+        for (let i = 0; i < this.servers.length; i++) {
+          if (this.servers[i] === null) return i;
+        }
+        return -1;
+      }
+
+      startService(sIdx, cust, now) {
+        cust.start = now;
+        cust.end = now + cust.service;
+        this.servers[sIdx] = cust;
+      }
+
+      jockey(targetIdx) {
+        if (!this.cfg.jockeying) return;
+        while (true) {
+          const targetLen = this.lanes[targetIdx].length;
+          let longest = -1;
+          let longestLen = targetLen + 1;
+          for (let i = 0; i < this.lanes.length; i++) {
+            if (i !== targetIdx && this.lanes[i].length > longestLen) {
+              longestLen = this.lanes[i].length;
+              longest = i;
+            }
+          }
+          if (longest === -1) break;
+          const mover = this.lanes[longest].pop();
+          this.lanes[targetIdx].push(mover);
+        }
+      }
+
+      onArrival(templateCust, now) {
+        const cust = { ...templateCust };
+        this.arrivals++;
+        const balkCheck = () => this.totalWaiting() >= this.cfg.balk;
+
+        if (this.policy === "single_fifo") {
+          const idle = this.idleServer();
+          if (idle !== -1) this.startService(idle, cust, now);
+          else if (balkCheck()) { this.balked++; this.recentBalkFlash = 1.0; }
+          else this.sharedQueue.push(cust);
+        } else if (this.policy === "priority_triage") {
+          const idle = this.idleServer();
+          if (idle !== -1) this.startService(idle, cust, now);
+          else if (balkCheck()) { this.balked++; this.recentBalkFlash = 1.0; }
+          else if (cust.urgent) this.urgentQueue.push(cust);
+          else this.standardQueue.push(cust);
+        } else if (this.policy === "parallel_shortest") {
+          let best = 0;
+          let bestScore = Infinity;
+          for (let i = 0; i < this.cfg.c; i++) {
+            const sc = (this.servers[i] ? 1 : 0) + this.lanes[i].length;
+            if (sc < bestScore) { bestScore = sc; best = i; }
+          }
+          if (this.servers[best] === null) this.startService(best, cust, now);
+          else if (balkCheck()) { this.balked++; this.recentBalkFlash = 1.0; }
+          else this.lanes[best].push(cust);
+        } else {
+          const lane = cust.randomLane % this.cfg.c;
+          if (this.servers[lane] === null) this.startService(lane, cust, now);
+          else if (balkCheck()) { this.balked++; this.recentBalkFlash = 1.0; }
+          else this.lanes[lane].push(cust);
+        }
+      }
+
+      advanceTo(now) {
+        this.recentBalkFlash = Math.max(0, this.recentBalkFlash - 0.06);
+        let changed = true;
+        while (changed) {
+          changed = false;
+          let earliestIdx = -1;
+          let earliestEnd = now;
+          for (let i = 0; i < this.servers.length; i++) {
+            const c = this.servers[i];
+            if (c && c.end <= earliestEnd) {
+              earliestEnd = c.end;
+              earliestIdx = i;
+            }
+          }
+          if (earliestIdx === -1) break;
+          changed = true;
+          const finished = this.servers[earliestIdx];
+          this.servers[earliestIdx] = null;
+          this.served++;
+          const w = Math.max(0, finished.start - finished.arrival);
+          this.waits.push(w);
+          this.servedRecords.push({ arrival: finished.arrival, start: finished.start });
+          if (this.waits.length > 2500) {
+            this.waits.shift();
+            this.servedRecords.shift();
+          }
+
+          if (this.policy === "single_fifo") {
+            if (this.sharedQueue.length) this.startService(earliestIdx, this.sharedQueue.shift(), earliestEnd);
+          } else if (this.policy === "priority_triage") {
+            if (this.urgentQueue.length) this.startService(earliestIdx, this.urgentQueue.shift(), earliestEnd);
+            else if (this.standardQueue.length) this.startService(earliestIdx, this.standardQueue.shift(), earliestEnd);
+          } else {
+            if (this.lanes[earliestIdx].length) {
+              this.startService(earliestIdx, this.lanes[earliestIdx].shift(), earliestEnd);
+              this.jockey(earliestIdx);
+            } else if (this.cfg.jockeying) {
+              let longest = -1;
+              let longestLen = 0;
+              for (let i = 0; i < this.lanes.length; i++) {
+                if (this.lanes[i].length > longestLen) {
+                  longestLen = this.lanes[i].length;
+                  longest = i;
+                }
+              }
+              if (longest !== -1) {
+                this.startService(earliestIdx, this.lanes[longest].pop(), earliestEnd);
+              }
+            }
+          }
+        }
+      }
+
+      metrics() {
+        const n = this.waits.length;
+        if (n === 0) {
+          return { mean: 0, p95: 0, jains: 1, overtake: 0, balkRate: 0 };
+        }
+        let sum = 0, sq = 0;
+        for (let i = 0; i < n; i++) { sum += this.waits[i]; sq += this.waits[i] * this.waits[i]; }
+        const mean = sum / n;
+        const sorted = [...this.waits].sort((a, b) => a - b);
+        const p95 = sorted[Math.min(n - 1, Math.floor(0.95 * (n - 1)))];
+        const jains = sq > 0 ? (sum * sum) / (n * sq) : 1.0;
+
+        // Overtake rate
+        const ord = [...this.servedRecords].sort((a, b) => a.arrival - b.arrival);
+        let minStart = Infinity, overtaken = 0;
+        for (let i = ord.length - 1; i >= 0; i--) {
+          if (ord[i].start > minStart + 1e-9) overtaken++;
+          if (ord[i].start < minStart) minStart = ord[i].start;
+        }
+        const overtake = overtaken / ord.length;
+        const balkRate = this.arrivals > 0 ? this.balked / this.arrivals : 0;
+        return { mean, p95, jains, overtake, balkRate };
+      }
+    }
+
+    // =========================================================================
+    // 3. Controller State & Rendering
+    // =========================================================================
+    let cfg = {
+      lambda: 3.4,
+      mu: 1.0,
+      c: 4,
+      dist: "exponential",
+      cv: 2.2,
+      balk: 16,
+      jockeying: false,
+      seed: 2026,
+    };
+    let simTime = 0;
+    let nextArrivalTime = 0;
+    let nextCid = 1;
+    let rng = mulberry32(cfg.seed);
+    let worlds = {};
+    let running = true;
+    let speedIdx = 1;
+    const SPEEDS = [1, 4, 12];
+
+    function initSimulation() {
+      simTime = 0;
+      nextCid = 1;
+      rng = mulberry32(cfg.seed);
+      nextArrivalTime = sampleExp(rng, cfg.lambda);
+      worlds = {};
+      for (const p of POLICY_LIST) {
+        worlds[p] = new PolicyWorld(p, { ...cfg });
+      }
+      updateRhoPill();
+    }
+
+    function updateRhoPill() {
+      const rho = cfg.lambda / (cfg.c * cfg.mu);
+      const pill = document.getElementById("rho-indicator");
+      pill.textContent = `负载率 ρ = ${rho.toFixed(2)}`;
+      pill.className = "rho-pill" + (rho >= 1.0 ? " danger" : rho >= 0.88 ? " warn" : "");
+    }
+
+    function stepSimulation(dtSimMinutes) {
+      const targetTime = simTime + dtSimMinutes;
+      while (nextArrivalTime <= targetTime) {
+        for (const p of POLICY_LIST) worlds[p].advanceTo(nextArrivalTime);
+        const cust = {
+          id: nextCid++,
+          arrival: nextArrivalTime,
+          service: sampleService(rng, cfg),
+          urgent: rng() < 0.20,
+          randomLane: Math.floor(rng() * 12),
+        };
+        for (const p of POLICY_LIST) worlds[p].onArrival(cust, nextArrivalTime);
+        nextArrivalTime += sampleExp(rng, cfg.lambda);
+      }
+      for (const p of POLICY_LIST) worlds[p].advanceTo(targetTime);
+      simTime = targetTime;
+    }
+
+    function drawWorld(policy) {
+      const canvas = document.getElementById(`cv-${policy}`);
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const w = worlds[policy];
+      const c = w.cfg.c;
+      const accent = POLICY_COLORS[policy];
+
+      // Balk flash border
+      if (w.recentBalkFlash > 0.05) {
+        ctx.strokeStyle = `rgba(244, 63, 94, ${w.recentBalkFlash * 0.7})`;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, W - 4, H - 4);
+      }
+
+      // Draw servers on the right
+      const serverX = W - 62;
+      const topPad = 24;
+      const usableH = H - topPad * 2;
+      const rowGap = c > 1 ? usableH / (c - 1) : 0;
+
+      for (let i = 0; i < c; i++) {
+        const y = c === 1 ? H / 2 : topPad + i * rowGap;
+        const active = w.servers[i];
+
+        // Server box
+        ctx.fillStyle = active ? "rgba(56, 189, 248, 0.16)" : "rgba(148, 163, 184, 0.08)";
+        ctx.strokeStyle = active ? accent : "#334155";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(serverX - 18, y - 14, 36, 28, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Progress bar inside server
+        if (active) {
+          const frac = Math.max(0, Math.min(1, (simTime - active.start) / Math.max(0.01, active.service)));
+          ctx.fillStyle = active.urgent ? "#fb7185" : accent;
+          ctx.fillRect(serverX - 14, y + 8, 28 * frac, 3);
+
+          // Customer dot inside server
+          ctx.beginPath();
+          ctx.arc(serverX, y - 2, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = active.urgent ? "#fb7185" : "#e2e8f0";
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`S${i + 1}`, serverX, y + 3);
+        }
+      }
+
+      // Draw waiting customers
+      const drawDot = (x, y, urgent) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = urgent ? "#fb7185" : accent;
+        ctx.fill();
+        ctx.strokeStyle = "#0b1020";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      };
+
+      if (policy === "single_fifo" || policy === "priority_triage") {
+        // Shared snake queue
+        const list =
+          policy === "single_fifo"
+            ? w.sharedQueue
+            : [...w.urgentQueue, ...w.standardQueue];
+
+        // Guide line
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(serverX - 38, H / 2);
+        ctx.lineTo(24, H / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const maxPerRow = Math.max(8, Math.floor((serverX - 74) / 15));
+        for (let i = 0; i < Math.min(list.length, 48); i++) {
+          const row = Math.floor(i / maxPerRow);
+          const col = i % maxPerRow;
+          const x = serverX - 42 - (row % 2 === 0 ? col : maxPerRow - 1 - col) * 15;
+          const yOffset = (row - 0.5) * 18;
+          const y = Math.max(18, Math.min(H - 18, H / 2 + (row === 0 ? 0 : yOffset)));
+          drawDot(x, y, list[i].urgent);
+        }
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`等待队列: ${list.length} 人 (弃队上限 ${w.cfg.balk})`, 14, 18);
+      } else {
+        // Parallel lanes
+        for (let i = 0; i < c; i++) {
+          const y = c === 1 ? H / 2 : topPad + i * rowGap;
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+          ctx.beginPath();
+          ctx.moveTo(serverX - 28, y);
+          ctx.lineTo(24, y);
+          ctx.stroke();
+
+          const q = w.lanes[i];
+          for (let j = 0; j < Math.min(q.length, 22); j++) {
+            const x = serverX - 36 - j * 14;
+            if (x < 16) break;
+            drawDot(x, y, q[j].urgent);
+          }
+        }
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(
+          `总等待: ${w.totalWaiting()} 人 · 换队: ${w.cfg.jockeying ? "开启" : "关闭"}`,
+          14,
+          18
+        );
+      }
+
+      ctx.restore();
+    }
+
+    function updateMetricsStrip(policy) {
+      const m = worlds[policy].metrics();
+      const el = document.getElementById(`m-${policy}`);
+      el.innerHTML = `
+        <div class="m-cell"><span class="m-label">平均等待</span><span class="m-val">${m.mean.toFixed(2)}m</span></div>
+        <div class="m-cell"><span class="m-label">P95 等待</span><span class="m-val">${m.p95.toFixed(2)}m</span></div>
+        <div class="m-cell"><span class="m-label">Jain 公平</span><span class="m-val">${m.jains.toFixed(3)}</span></div>
+        <div class="m-cell"><span class="m-label">被超车率</span><span class="m-val">${(m.overtake * 100).toFixed(1)}%</span></div>
+        <div class="m-cell"><span class="m-label">弃队率</span><span class="m-val">${(m.balkRate * 100).toFixed(1)}%</span></div>
+      `;
+    }
+
+    function renderHistogramSVG() {
+      const svg = document.getElementById("svg-hist");
+      const W = 640, H = 240;
+      const padL = 42, padR = 16, padT = 18, padB = 30;
+      const bins = 12;
+      let maxWait = 4.0;
+      for (const p of POLICY_LIST) {
+        const ws = worlds[p].waits;
+        for (let i = 0; i < ws.length; i++) {
+          if (ws[i] > maxWait) maxWait = Math.min(20, ws[i]);
+        }
+      }
+      const binW = maxWait / bins;
+      const counts = {};
+      let maxFreq = 0.05;
+      for (const p of POLICY_LIST) {
+        const arr = new Array(bins).fill(0);
+        const ws = worlds[p].waits;
+        for (let i = 0; i < ws.length; i++) {
+          const b = Math.min(bins - 1, Math.floor(ws[i] / binW));
+          arr[b]++;
+        }
+        const denom = Math.max(1, ws.length);
+        counts[p] = arr.map((v) => v / denom);
+        for (const f of counts[p]) if (f > maxFreq) maxFreq = f;
+      }
+
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      let out = `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#334155" />`;
+      out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#334155" />`;
+
+      // Grid lines
+      for (let g = 1; g <= 4; g++) {
+        const y = H - padB - (plotH * g) / 4;
+        const pct = ((maxFreq * g) / 4 * 100).toFixed(0);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,3" />`;
+        out += `<text x="${padL - 6}" y="${y + 4}" fill="#94a3b8" font-size="10" text-anchor="end">${pct}%</text>`;
+      }
+
+      const groupW = plotW / bins;
+      const barW = (groupW - 6) / POLICY_LIST.length;
+      for (let b = 0; b < bins; b++) {
+        const gx = padL + b * groupW + 3;
+        POLICY_LIST.forEach((p, pi) => {
+          const f = counts[p][b];
+          const bh = (f / maxFreq) * plotH;
+          const x = gx + pi * barW;
+          const y = H - padB - bh;
+          out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, barW - 1).toFixed(1)}" height="${bh.toFixed(1)}" fill="${POLICY_COLORS[p]}" opacity="0.85" rx="1.5" />`;
+        });
+        if (b % 2 === 0) {
+          out += `<text x="${(gx + groupW / 2).toFixed(1)}" y="${H - 10}" fill="#94a3b8" font-size="10" text-anchor="middle">${(b * binW).toFixed(1)}m</text>`;
+        }
+      }
+      svg.innerHTML = out;
+    }
+
+    function renderComparisonBarsSVG() {
+      const svg = document.getElementById("svg-bars");
+      const W = 460, H = 240;
+      const rowH = 50;
+      let maxP95 = 2.0;
+      const ms = {};
+      for (const p of POLICY_LIST) {
+        ms[p] = worlds[p].metrics();
+        if (ms[p].p95 > maxP95) maxP95 = ms[p].p95;
+      }
+
+      let out = "";
+      POLICY_LIST.forEach((p, idx) => {
+        const y = 24 + idx * rowH;
+        const m = ms[p];
+        const col = POLICY_COLORS[p];
+        out += `<text x="8" y="${y}" fill="#e2e8f0" font-size="11.5" font-weight="600">${POLICY_SHORT[p]}</text>`;
+        out += `<text x="${W - 8}" y="${y}" fill="#94a3b8" font-size="10.5" text-anchor="end">Jain ${m.jains.toFixed(3)} · P95 ${m.p95.toFixed(2)}m · 超车 ${(m.overtake * 100).toFixed(1)}%</text>`;
+
+        // Fairness bar (left half)
+        const fW = Math.max(4, m.jains * 190);
+        out += `<rect x="8" y="${y + 8}" width="190" height="10" fill="#1e293b" rx="4" />`;
+        out += `<rect x="8" y="${y + 8}" width="${fW.toFixed(1)}" height="10" fill="${col}" rx="4" />`;
+
+        // P95 bar (right half)
+        const pW = Math.max(4, (m.p95 / maxP95) * 220);
+        out += `<rect x="224" y="${y + 8}" width="220" height="10" fill="#1e293b" rx="4" />`;
+        out += `<rect x="224" y="${y + 8}" width="${pW.toFixed(1)}" height="10" fill="${col}" opacity="0.55" rx="4" />`;
+      });
+      out += `<text x="8" y="${H - 6}" fill="#64748b" font-size="10">← Jain 公平性指数 (0–1, 越高越公平)</text>`;
+      out += `<text x="224" y="${H - 6}" fill="#64748b" font-size="10">← P95 尾部等待时间 (越短越好)</text>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // 4. Pre-computed 200-Seed Monte Carlo Data (Live Fetch + Offline Fallback)
+    // =========================================================================
+    const FALLBACK_MC = {
+      scenarios: [
+        {
+          scenario: { title_zh: "咖啡馆 / 银行柜台（标准 M/M/c，无换队）", description: "4 servers, rho=0.85, exponential service (CV=1.0), balking=16, no jockeying." },
+          policies: {
+            single_fifo: { mean_wait: { mean: 0.918, std: 0.225 }, p95_wait: { mean: 3.222 }, throughput_per_hour: { mean: 202.9 }, balk_rate: { mean: 0.0089 }, jains_fairness_index: { mean: 0.4001 }, overtake_rate: { mean: 0.0 } },
+            parallel_shortest: { mean_wait: { mean: 1.122, std: 0.222 }, p95_wait: { mean: 4.306 }, throughput_per_hour: { mean: 202.6 }, balk_rate: { mean: 0.0104 }, jains_fairness_index: { mean: 0.3437 }, overtake_rate: { mean: 0.3492 } },
+            parallel_random: { mean_wait: { mean: 3.068, std: 0.321 }, p95_wait: { mean: 10.265 }, throughput_per_hour: { mean: 191.2 }, balk_rate: { mean: 0.0663 }, jains_fairness_index: { mean: 0.4414 }, overtake_rate: { mean: 0.5978 } },
+            priority_triage: { mean_wait: { mean: 0.915, std: 0.222 }, p95_wait: { mean: 3.692 }, throughput_per_hour: { mean: 202.9 }, balk_rate: { mean: 0.0089 }, jains_fairness_index: { mean: 0.3379 }, overtake_rate: { mean: 0.2676 }, priority_mean_wait: { mean: 0.204 }, standard_mean_wait: { mean: 1.094 } }
+          },
+          welch_tests_vs_single_fifo: {
+            parallel_shortest_vs_single_fifo: { mean_wait: { mean_diff: 0.205, p_value: 2.74e-18, significance: "***" }, p95_wait: { mean_diff: 1.085, p_value: 4.78e-57, significance: "***" }, jains_fairness_index: { mean_diff: -0.0564, p_value: 5.28e-27, significance: "***" } },
+            parallel_random_vs_single_fifo: { mean_wait: { mean_diff: 2.150, p_value: 4.09e-225, significance: "***" }, p95_wait: { mean_diff: 7.044, p_value: 6.15e-167, significance: "***" }, jains_fairness_index: { mean_diff: 0.0413, p_value: 2.77e-18, significance: "***" } },
+            priority_triage_vs_single_fifo: { mean_wait: { mean_diff: -0.003, p_value: 0.9082, significance: "ns" }, p95_wait: { mean_diff: 0.470, p_value: 1.11e-12, significance: "***" }, jains_fairness_index: { mean_diff: -0.0622, p_value: 1.36e-30, significance: "***" } }
+          }
+        },
+        {
+          scenario: { title_zh: "医院急诊 / 重尾服务分布（对数正态 CV=2.2，允许换队）", description: "4 servers, rho=0.85, lognormal CV=2.2, balking=20, jockeying enabled." },
+          policies: {
+            single_fifo: { mean_wait: { mean: 1.401, std: 0.495 }, p95_wait: { mean: 5.317 }, throughput_per_hour: { mean: 199.1 }, balk_rate: { mean: 0.0257 }, jains_fairness_index: { mean: 0.3487 }, overtake_rate: { mean: 0.0 } },
+            parallel_shortest: { mean_wait: { mean: 1.402, std: 0.519 }, p95_wait: { mean: 5.945 }, throughput_per_hour: { mean: 198.7 }, balk_rate: { mean: 0.0272 }, jains_fairness_index: { mean: 0.2143 }, overtake_rate: { mean: 0.2789 } },
+            parallel_random: { mean_wait: { mean: 1.649, std: 0.470 }, p95_wait: { mean: 6.368 }, throughput_per_hour: { mean: 198.7 }, balk_rate: { mean: 0.0275 }, jains_fairness_index: { mean: 0.2706 }, overtake_rate: { mean: 0.4204 } },
+            priority_triage: { mean_wait: { mean: 1.381, std: 0.500 }, p95_wait: { mean: 5.957 }, throughput_per_hour: { mean: 199.1 }, balk_rate: { mean: 0.0256 }, jains_fairness_index: { mean: 0.2934 }, overtake_rate: { mean: 0.3007 }, priority_mean_wait: { mean: 0.255 }, standard_mean_wait: { mean: 1.665 } }
+          },
+          welch_tests_vs_single_fifo: {
+            parallel_shortest_vs_single_fifo: { mean_wait: { mean_diff: 0.001, p_value: 0.9823, significance: "ns" }, p95_wait: { mean_diff: 0.628, p_value: 8.28e-5, significance: "***" }, jains_fairness_index: { mean_diff: -0.1345, p_value: 7.05e-66, significance: "***" } },
+            parallel_random_vs_single_fifo: { mean_wait: { mean_diff: 0.249, p_value: 4.13e-7, significance: "***" }, p95_wait: { mean_diff: 1.051, p_value: 1.01e-11, significance: "***" }, jains_fairness_index: { mean_diff: -0.0782, p_value: 2.23e-30, significance: "***" } },
+            priority_triage_vs_single_fifo: { mean_wait: { mean_diff: -0.020, p_value: 0.6914, significance: "ns" }, p95_wait: { mean_diff: 0.639, p_value: 3.37e-5, significance: "***" }, jains_fairness_index: { mean_diff: -0.0554, p_value: 5.71e-15, significance: "***" } }
+          }
+        },
+        {
+          scenario: { title_zh: "高峰期交通安检 / 高负载与不耐烦弃队（rho=0.95）", description: "4 servers, rho=0.95, exponential service, balking=10, jockeying enabled." },
+          policies: {
+            single_fifo: { mean_wait: { mean: 0.980, std: 0.135 }, p95_wait: { mean: 2.801 }, throughput_per_hour: { mean: 216.0 }, balk_rate: { mean: 0.0554 }, jains_fairness_index: { mean: 0.5106 }, overtake_rate: { mean: 0.0 } },
+            parallel_shortest: { mean_wait: { mean: 0.977, std: 0.137 }, p95_wait: { mean: 3.423 }, throughput_per_hour: { mean: 216.1 }, balk_rate: { mean: 0.0552 }, jains_fairness_index: { mean: 0.3961 }, overtake_rate: { mean: 0.3336 } },
+            parallel_random: { mean_wait: { mean: 1.155, std: 0.120 }, p95_wait: { mean: 3.670 }, throughput_per_hour: { mean: 214.3 }, balk_rate: { mean: 0.0628 }, jains_fairness_index: { mean: 0.4574 }, overtake_rate: { mean: 0.4528 } },
+            priority_triage: { mean_wait: { mean: 0.973, std: 0.134 }, p95_wait: { mean: 3.210 }, throughput_per_hour: { mean: 216.2 }, balk_rate: { mean: 0.0547 }, jains_fairness_index: { mean: 0.4345 }, overtake_rate: { mean: 0.3168 }, priority_mean_wait: { mean: 0.228 }, standard_mean_wait: { mean: 1.160 } }
+          },
+          welch_tests_vs_single_fifo: {
+            parallel_shortest_vs_single_fifo: { mean_wait: { mean_diff: -0.003, p_value: 0.8065, significance: "ns" }, p95_wait: { mean_diff: 0.621, p_value: 8.65e-71, significance: "***" }, jains_fairness_index: { mean_diff: -0.1145, p_value: 1.17e-88, significance: "***" } },
+            parallel_random_vs_single_fifo: { mean_wait: { mean_diff: 0.175, p_value: 2.75e-35, significance: "***" }, p95_wait: { mean_diff: 0.869, p_value: 3.09e-117, significance: "***" }, jains_fairness_index: { mean_diff: -0.0532, p_value: 2.05e-33, significance: "***" } },
+            priority_triage_vs_single_fifo: { mean_wait: { mean_diff: -0.007, p_value: 0.5869, significance: "ns" }, p95_wait: { mean_diff: 0.409, p_value: 1.45e-44, significance: "***" }, jains_fairness_index: { mean_diff: -0.0761, p_value: 1.61e-50, significance: "***" } }
+          }
+        }
+      ]
+    };
+
+    const INSIGHTS = [
+      "悖论发现 1（无换队多队列灾难）：在标准 M/M/c 咖啡馆场景下，单队蛇形（single_fifo）不仅实现 0% 被超车，且相比最短并行队平均等待缩短 18.2%（p=2.74e-18），P95 尾部等待缩短 25.2%（p=4.78e-57）；盲选多队更导致弃队率飙升 7.4 倍！",
+      "悖论发现 2（重尾分布下的换队错觉）：医院急诊允许换队后，并行最短队（parallel_shortest）的平均等待（1.402m）与单队（1.401m）无显著差异（p=0.98 ns），但 Jain 公平性暴跌 38.5%（p=7.05e-66），27.9% 患者被后来者超车，P95 尾部等待显著恶化！",
+      "悖论发现 3（优先级守恒定律）：急诊分诊（priority_triage）在三个场景下均满足 Kleinrock 守恒律——总平均等待与单队无统计差异（p>0.58），但将 20% 急诊等待压缩 78%–82%，代价由普通患者的 P95 长尾与公平性承担。"
+    ];
+
+    let mcData = FALLBACK_MC;
+    let currentMcIdx = 0;
+
+    function renderMcTable(idx) {
+      currentMcIdx = idx;
+      const sc = mcData.scenarios[idx];
+      const fmtP = (p) => (p < 1e-4 ? p.toExponential(2) : p.toFixed(4));
+      let html = `<table>
+        <thead>
+          <tr>
+            <th>策略 Policy</th>
+            <th>平均等待 (min)</th>
+            <th>P95 等待 (min)</th>
+            <th>吞吐量 (/hr)</th>
+            <th>弃队率</th>
+            <th>Jain 公平性</th>
+            <th>被超车率</th>
+            <th>Welch's t-test (vs Single FIFO)</th>
+          </tr>
+        </thead><tbody>`;
+
+      for (const p of POLICY_LIST) {
+        const d = sc.policies[p];
+        let testCell = `<span style="color:var(--muted);">Baseline</span>`;
+        if (p !== "single_fifo") {
+          const wt = sc.welch_tests_vs_single_fifo[`${p}_vs_single_fifo`];
+          const cls = wt.p95_wait.significance === "ns" ? "sig-ns" : "sig-star";
+          testCell = `ΔWait ${wt.mean_wait.mean_diff >= 0 ? "+" : ""}${wt.mean_wait.mean_diff.toFixed(3)} (${wt.mean_wait.significance}) · ΔP95 ${wt.p95_wait.mean_diff >= 0 ? "+" : ""}${wt.p95_wait.mean_diff.toFixed(3)}<span class="sig ${cls}">p=${fmtP(wt.p95_wait.p_value)}</span>`;
+        }
+        html += `<tr>
+          <td><span class="dot" style="background:${POLICY_COLORS[p]}; margin-right:6px;"></span><strong>${p}</strong></td>
+          <td>${d.mean_wait.mean.toFixed(3)} ± ${d.mean_wait.std.toFixed(3)}</td>
+          <td>${d.p95_wait.mean.toFixed(3)}</td>
+          <td>${d.throughput_per_hour.mean.toFixed(1)}</td>
+          <td>${(d.balk_rate.mean * 100).toFixed(2)}%</td>
+          <td>${d.jains_fairness_index.mean.toFixed(4)}</td>
+          <td>${(d.overtake_rate.mean * 100).toFixed(2)}%</td>
+          <td>${testCell}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+      document.getElementById("mc-table-container").innerHTML = html;
+      document.getElementById("mc-insight").textContent = INSIGHTS[idx] || sc.scenario.description;
+    }
+
+    fetch("../results/experiment_summary.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json && json.scenarios) {
+          mcData = json;
+          renderMcTable(currentMcIdx);
+        }
+      })
+      .catch(() => {});
+
+    // =========================================================================
+    // 5. Event Listeners & Animation Loop
+    // =========================================================================
+    function syncInputsFromCfg() {
+      document.getElementById("in-lambda").value = cfg.lambda;
+      document.getElementById("val-lambda").textContent = cfg.lambda.toFixed(1);
+      document.getElementById("in-mu").value = cfg.mu;
+      document.getElementById("val-mu").textContent = cfg.mu.toFixed(1);
+      document.getElementById("in-servers").value = cfg.c;
+      document.getElementById("val-servers").textContent = cfg.c;
+      document.getElementById("in-dist").value = cfg.dist;
+      document.getElementById("in-cv").value = cfg.cv;
+      document.getElementById("val-cv").textContent = cfg.cv.toFixed(1);
+      document.getElementById("in-balk").value = cfg.balk;
+      document.getElementById("val-balk").textContent = cfg.balk;
+      document.getElementById("in-jockey").value = String(cfg.jockeying);
+      document.getElementById("in-seed").value = cfg.seed;
+    }
+
+    function readCfgFromInputs() {
+      cfg.lambda = parseFloat(document.getElementById("in-lambda").value);
+      cfg.mu = parseFloat(document.getElementById("in-mu").value);
+      cfg.c = parseInt(document.getElementById("in-servers").value, 10);
+      cfg.dist = document.getElementById("in-dist").value;
+      cfg.cv = parseFloat(document.getElementById("in-cv").value);
+      cfg.balk = parseInt(document.getElementById("in-balk").value, 10);
+      cfg.jockeying = document.getElementById("in-jockey").value === "true";
+      cfg.seed = Math.max(1, parseInt(document.getElementById("in-seed").value, 10) || 2026);
+      syncInputsFromCfg();
+      initSimulation();
+    }
+
+    ["in-lambda", "in-mu", "in-servers", "in-dist", "in-cv", "in-balk", "in-jockey", "in-seed"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", readCfgFromInputs);
+      document.getElementById(id).addEventListener("change", readCfgFromInputs);
+    });
+
+    const PRESETS = {
+      cafe: { lambda: 3.4, mu: 1.0, c: 4, dist: "exponential", cv: 1.0, balk: 16, jockeying: false },
+      hospital: { lambda: 3.4, mu: 1.0, c: 4, dist: "lognormal", cv: 2.2, balk: 20, jockeying: true },
+      transit: { lambda: 3.8, mu: 1.0, c: 4, dist: "exponential", cv: 1.0, balk: 10, jockeying: true },
+    };
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active-tab"));
+        btn.classList.add("active-tab");
+        Object.assign(cfg, PRESETS[btn.dataset.preset]);
+        syncInputsFromCfg();
+        initSimulation();
+      });
+    });
+
+    document.querySelectorAll(".mc-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mc-tab").forEach((b) => b.classList.remove("active-tab"));
+        btn.classList.add("active-tab");
+        renderMcTable(parseInt(btn.dataset.idx, 10));
+      });
+    });
+
+    document.getElementById("btn-toggle").addEventListener("click", (e) => {
+      running = !running;
+      e.target.textContent = running ? "暂停仿真" : "继续仿真";
+    });
+    document.getElementById("btn-reset").addEventListener("click", initSimulation);
+    document.getElementById("btn-speed").addEventListener("click", (e) => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      e.target.textContent = `速度: ${SPEEDS[speedIdx]}x`;
+    });
+
+    let lastTs = performance.now();
+    let frameCount = 0;
+    function tick(ts) {
+      const dtSec = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (running) {
+        stepSimulation(dtSec * SPEEDS[speedIdx] * 0.45);
+      }
+      document.getElementById("sim-clock").textContent = `${simTime.toFixed(1)} min`;
+      for (const p of POLICY_LIST) {
+        drawWorld(p);
+        if (frameCount % 6 === 0) updateMetricsStrip(p);
+      }
+      if (frameCount % 12 === 0) {
+        renderHistogramSVG();
+        renderComparisonBarsSVG();
+      }
+      frameCount++;
+      requestAnimationFrame(tick);
+    }
+
+    syncInputsFromCfg();
+    initSimulation();
+    renderMcTable(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

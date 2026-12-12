@@ -1,0 +1,1201 @@
+{
+  "metadata": {
+    "project": "QueueLab.science",
+    "version": "1.0.0",
+    "generated_at_utc": "2026-12-12T15:46:13Z",
+    "num_seeds": 200,
+    "seed_start": 1000,
+    "policies": [
+      "single_fifo",
+      "parallel_shortest",
+      "parallel_random",
+      "priority_triage"
+    ],
+    "num_scenarios": 3,
+    "total_runs": 2400
+  },
+  "scenarios": [
+    {
+      "scenario": {
+        "scenario_id": "cafe_mmc_standard",
+        "title": "Cafe / Bank Counter (Standard M/M/c, No Jockeying)",
+        "title_zh": "咖啡馆 / 银行柜台（标准 M/M/c，无换队）",
+        "description": "4 servers, offered load rho=0.85, exponential service times (CV=1.0), balking threshold=16, no jockeying between parallel lines.",
+        "num_servers": 4,
+        "arrival_rate": 3.4,
+        "service_rate": 1.0,
+        "service_dist": "exponential",
+        "service_cv": 1.0,
+        "balking_threshold": 16,
+        "jockeying": false,
+        "priority_fraction": 0.2,
+        "horizon": 480.0,
+        "warmup": 60.0
+      },
+      "offered_load_rho": 0.85,
+      "num_seeds": 200,
+      "seed_range": [
+        1000,
+        1199
+      ],
+      "policies": {
+        "single_fifo": {
+          "mean_wait": {
+            "mean": 0.917797,
+            "std": 0.224943,
+            "ci95_low": 0.886622,
+            "ci95_high": 0.948972
+          },
+          "median_wait": {
+            "mean": 0.482658,
+            "std": 0.231119,
+            "ci95_low": 0.450627,
+            "ci95_high": 0.514689
+          },
+          "p95_wait": {
+            "mean": 3.221801,
+            "std": 0.574694,
+            "ci95_low": 3.142154,
+            "ci95_high": 3.301448
+          },
+          "p99_wait": {
+            "mean": 4.373844,
+            "std": 0.752991,
+            "ci95_low": 4.269487,
+            "ci95_high": 4.478201
+          },
+          "throughput_per_hour": {
+            "mean": 202.941429,
+            "std": 5.023199,
+            "ci95_low": 202.245262,
+            "ci95_high": 203.637596
+          },
+          "utilization": {
+            "mean": 0.844794,
+            "std": 0.027977,
+            "ci95_low": 0.840917,
+            "ci95_high": 0.848672
+          },
+          "balk_rate": {
+            "mean": 0.008859,
+            "std": 0.007866,
+            "ci95_low": 0.007769,
+            "ci95_high": 0.009949
+          },
+          "jains_fairness_index": {
+            "mean": 0.400063,
+            "std": 0.053645,
+            "ci95_low": 0.392628,
+            "ci95_high": 0.407497
+          },
+          "overtake_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_jockeyed": 0.0
+        },
+        "parallel_shortest": {
+          "mean_wait": {
+            "mean": 1.122432,
+            "std": 0.221759,
+            "ci95_low": 1.091699,
+            "ci95_high": 1.153166
+          },
+          "median_wait": {
+            "mean": 0.45616,
+            "std": 0.24015,
+            "ci95_low": 0.422878,
+            "ci95_high": 0.489443
+          },
+          "p95_wait": {
+            "mean": 4.306361,
+            "std": 0.576841,
+            "ci95_low": 4.226416,
+            "ci95_high": 4.386305
+          },
+          "p99_wait": {
+            "mean": 6.536056,
+            "std": 0.869326,
+            "ci95_low": 6.415576,
+            "ci95_high": 6.656536
+          },
+          "throughput_per_hour": {
+            "mean": 202.616429,
+            "std": 4.941906,
+            "ci95_low": 201.931528,
+            "ci95_high": 203.301329
+          },
+          "utilization": {
+            "mean": 0.843544,
+            "std": 0.027287,
+            "ci95_low": 0.839763,
+            "ci95_high": 0.847326
+          },
+          "balk_rate": {
+            "mean": 0.010433,
+            "std": 0.008434,
+            "ci95_low": 0.009264,
+            "ci95_high": 0.011602
+          },
+          "jains_fairness_index": {
+            "mean": 0.343707,
+            "std": 0.042471,
+            "ci95_low": 0.337821,
+            "ci95_high": 0.349593
+          },
+          "overtake_rate": {
+            "mean": 0.349171,
+            "std": 0.03349,
+            "ci95_low": 0.34453,
+            "ci95_high": 0.353813
+          },
+          "mean_jockeyed": 0.0
+        },
+        "parallel_random": {
+          "mean_wait": {
+            "mean": 3.067725,
+            "std": 0.321332,
+            "ci95_low": 3.023191,
+            "ci95_high": 3.112259
+          },
+          "median_wait": {
+            "mean": 1.926505,
+            "std": 0.260255,
+            "ci95_low": 1.890436,
+            "ci95_high": 1.962574
+          },
+          "p95_wait": {
+            "mean": 10.265429,
+            "std": 1.389981,
+            "ci95_low": 10.072791,
+            "ci95_high": 10.458067
+          },
+          "p99_wait": {
+            "mean": 14.42803,
+            "std": 2.416196,
+            "ci95_low": 14.093169,
+            "ci95_high": 14.762892
+          },
+          "throughput_per_hour": {
+            "mean": 191.152143,
+            "std": 5.325736,
+            "ci95_low": 190.414047,
+            "ci95_high": 191.890239
+          },
+          "utilization": {
+            "mean": 0.795194,
+            "std": 0.018505,
+            "ci95_low": 0.792629,
+            "ci95_high": 0.797758
+          },
+          "balk_rate": {
+            "mean": 0.066257,
+            "std": 0.023045,
+            "ci95_low": 0.063063,
+            "ci95_high": 0.069451
+          },
+          "jains_fairness_index": {
+            "mean": 0.441404,
+            "std": 0.033423,
+            "ci95_low": 0.436772,
+            "ci95_high": 0.446036
+          },
+          "overtake_rate": {
+            "mean": 0.597831,
+            "std": 0.017887,
+            "ci95_low": 0.595352,
+            "ci95_high": 0.600309
+          },
+          "mean_jockeyed": 0.0
+        },
+        "priority_triage": {
+          "mean_wait": {
+            "mean": 0.915218,
+            "std": 0.22209,
+            "ci95_low": 0.884439,
+            "ci95_high": 0.945998
+          },
+          "median_wait": {
+            "mean": 0.318027,
+            "std": 0.163019,
+            "ci95_low": 0.295434,
+            "ci95_high": 0.34062
+          },
+          "p95_wait": {
+            "mean": 3.691629,
+            "std": 0.695868,
+            "ci95_low": 3.595189,
+            "ci95_high": 3.78807
+          },
+          "p99_wait": {
+            "mean": 5.172333,
+            "std": 0.890665,
+            "ci95_low": 5.048895,
+            "ci95_high": 5.29577
+          },
+          "throughput_per_hour": {
+            "mean": 202.935,
+            "std": 4.98935,
+            "ci95_low": 202.243524,
+            "ci95_high": 203.626476
+          },
+          "utilization": {
+            "mean": 0.84486,
+            "std": 0.027914,
+            "ci95_low": 0.840992,
+            "ci95_high": 0.848729
+          },
+          "balk_rate": {
+            "mean": 0.008884,
+            "std": 0.00812,
+            "ci95_low": 0.007759,
+            "ci95_high": 0.01001
+          },
+          "jains_fairness_index": {
+            "mean": 0.337865,
+            "std": 0.044981,
+            "ci95_low": 0.331631,
+            "ci95_high": 0.344099
+          },
+          "overtake_rate": {
+            "mean": 0.26761,
+            "std": 0.05096,
+            "ci95_low": 0.260547,
+            "ci95_high": 0.274672
+          },
+          "mean_jockeyed": 0.0,
+          "priority_mean_wait": {
+            "mean": 0.204168,
+            "std": 0.030938,
+            "ci95_low": 0.19988,
+            "ci95_high": 0.208455
+          },
+          "standard_mean_wait": {
+            "mean": 1.093508,
+            "std": 0.27088,
+            "ci95_low": 1.055966,
+            "ci95_high": 1.131049
+          }
+        }
+      },
+      "welch_tests_vs_single_fifo": {
+        "parallel_shortest_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": 9.161809,
+            "df": 397.9192,
+            "p_value": 2.740949e-18,
+            "mean_diff": 0.204635,
+            "cohens_d": 0.916181,
+            "significance": "***"
+          },
+          "p95_wait": {
+            "t_stat": 18.836722,
+            "df": 397.9945,
+            "p_value": 4.775425e-57,
+            "mean_diff": 1.08456,
+            "cohens_d": 1.883672,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": -0.652254,
+            "df": 397.8941,
+            "p_value": 0.514614,
+            "mean_diff": -0.325,
+            "cohens_d": -0.065225,
+            "significance": "ns"
+          },
+          "jains_fairness_index": {
+            "t_stat": -11.648163,
+            "df": 378.1003,
+            "p_value": 5.284572e-27,
+            "mean_diff": -0.056356,
+            "cohens_d": -1.164816,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 147.448931,
+            "df": 199.0,
+            "p_value": 3.438704e-205,
+            "mean_diff": 0.349171,
+            "cohens_d": 14.744893,
+            "significance": "***"
+          }
+        },
+        "parallel_random_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": 77.514858,
+            "df": 356.2703,
+            "p_value": 4.090352e-225,
+            "mean_diff": 2.149928,
+            "cohens_d": 7.751486,
+            "significance": "***"
+          },
+          "p95_wait": {
+            "t_stat": 66.226881,
+            "df": 265.1043,
+            "p_value": 6.153379e-167,
+            "mean_diff": 7.043628,
+            "cohens_d": 6.622688,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": -22.773843,
+            "df": 396.6464,
+            "p_value": 5.040452e-74,
+            "mean_diff": -11.789286,
+            "cohens_d": -2.277384,
+            "significance": "***"
+          },
+          "jains_fairness_index": {
+            "t_stat": 9.250063,
+            "df": 333.2619,
+            "p_value": 2.769983e-18,
+            "mean_diff": 0.041341,
+            "cohens_d": 0.925006,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 472.66958,
+            "df": 199.0,
+            "p_value": 1.631529e-305,
+            "mean_diff": 0.597831,
+            "cohens_d": 47.266958,
+            "significance": "***"
+          }
+        },
+        "priority_triage_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": -0.115381,
+            "df": 397.9352,
+            "p_value": 0.908201,
+            "mean_diff": -0.002579,
+            "cohens_d": -0.011538,
+            "significance": "ns"
+          },
+          "p95_wait": {
+            "t_stat": 7.362192,
+            "df": 384.2705,
+            "p_value": 1.109989e-12,
+            "mean_diff": 0.469828,
+            "cohens_d": 0.736219,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": -0.012841,
+            "df": 397.9818,
+            "p_value": 0.989761,
+            "mean_diff": -0.006429,
+            "cohens_d": -0.001284,
+            "significance": "ns"
+          },
+          "jains_fairness_index": {
+            "t_stat": -12.56448,
+            "df": 386.258,
+            "p_value": 1.357278e-30,
+            "mean_diff": -0.062198,
+            "cohens_d": -1.256448,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 74.265963,
+            "df": 199.0,
+            "p_value": 4.749391e-147,
+            "mean_diff": 0.26761,
+            "cohens_d": 7.426596,
+            "significance": "***"
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "scenario_id": "hospital_heavy_tail",
+        "title": "Hospital ER / Heavy-Tail Service (Lognormal CV=2.2, With Jockeying)",
+        "title_zh": "医院急诊 / 重尾服务分布（对数正态 CV=2.2，允许换队）",
+        "description": "4 servers, offered load rho=0.85, heavy-tailed lognormal service times (CV=2.2), balking threshold=20, jockeying enabled, 20% urgent triage.",
+        "num_servers": 4,
+        "arrival_rate": 3.4,
+        "service_rate": 1.0,
+        "service_dist": "lognormal",
+        "service_cv": 2.2,
+        "balking_threshold": 20,
+        "jockeying": true,
+        "priority_fraction": 0.2,
+        "horizon": 480.0,
+        "warmup": 60.0
+      },
+      "offered_load_rho": 0.85,
+      "num_seeds": 200,
+      "seed_range": [
+        1000,
+        1199
+      ],
+      "policies": {
+        "single_fifo": {
+          "mean_wait": {
+            "mean": 1.400631,
+            "std": 0.495317,
+            "ci95_low": 1.331985,
+            "ci95_high": 1.469278
+          },
+          "median_wait": {
+            "mean": 0.573198,
+            "std": 0.455932,
+            "ci95_low": 0.51001,
+            "ci95_high": 0.636385
+          },
+          "p95_wait": {
+            "mean": 5.317264,
+            "std": 1.385978,
+            "ci95_low": 5.125181,
+            "ci95_high": 5.509347
+          },
+          "p99_wait": {
+            "mean": 7.935032,
+            "std": 2.288802,
+            "ci95_low": 7.617826,
+            "ci95_high": 8.252238
+          },
+          "throughput_per_hour": {
+            "mean": 199.057143,
+            "std": 6.176812,
+            "ci95_low": 198.201096,
+            "ci95_high": 199.91319
+          },
+          "utilization": {
+            "mean": 0.827424,
+            "std": 0.039145,
+            "ci95_low": 0.821999,
+            "ci95_high": 0.832849
+          },
+          "balk_rate": {
+            "mean": 0.025701,
+            "std": 0.022048,
+            "ci95_low": 0.022646,
+            "ci95_high": 0.028757
+          },
+          "jains_fairness_index": {
+            "mean": 0.348728,
+            "std": 0.073767,
+            "ci95_low": 0.338505,
+            "ci95_high": 0.358952
+          },
+          "overtake_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_jockeyed": 0.0
+        },
+        "parallel_shortest": {
+          "mean_wait": {
+            "mean": 1.401759,
+            "std": 0.519382,
+            "ci95_low": 1.329778,
+            "ci95_high": 1.47374
+          },
+          "median_wait": {
+            "mean": 0.362764,
+            "std": 0.308126,
+            "ci95_low": 0.320061,
+            "ci95_high": 0.405468
+          },
+          "p95_wait": {
+            "mean": 5.944795,
+            "std": 1.747033,
+            "ci95_low": 5.702673,
+            "ci95_high": 6.186917
+          },
+          "p99_wait": {
+            "mean": 12.566735,
+            "std": 4.426065,
+            "ci95_low": 11.953325,
+            "ci95_high": 13.180145
+          },
+          "throughput_per_hour": {
+            "mean": 198.744286,
+            "std": 6.527469,
+            "ci95_low": 197.839641,
+            "ci95_high": 199.64893
+          },
+          "utilization": {
+            "mean": 0.827126,
+            "std": 0.039686,
+            "ci95_low": 0.821626,
+            "ci95_high": 0.832626
+          },
+          "balk_rate": {
+            "mean": 0.027225,
+            "std": 0.02456,
+            "ci95_low": 0.023821,
+            "ci95_high": 0.030629
+          },
+          "jains_fairness_index": {
+            "mean": 0.214263,
+            "std": 0.048064,
+            "ci95_low": 0.207602,
+            "ci95_high": 0.220924
+          },
+          "overtake_rate": {
+            "mean": 0.278923,
+            "std": 0.050637,
+            "ci95_low": 0.271906,
+            "ci95_high": 0.285941
+          },
+          "mean_jockeyed": 428.13
+        },
+        "parallel_random": {
+          "mean_wait": {
+            "mean": 1.649205,
+            "std": 0.469857,
+            "ci95_low": 1.584088,
+            "ci95_high": 1.714323
+          },
+          "median_wait": {
+            "mean": 0.689538,
+            "std": 0.287186,
+            "ci95_low": 0.649737,
+            "ci95_high": 0.729339
+          },
+          "p95_wait": {
+            "mean": 6.367846,
+            "std": 1.600471,
+            "ci95_low": 6.146036,
+            "ci95_high": 6.589656
+          },
+          "p99_wait": {
+            "mean": 12.790565,
+            "std": 3.831844,
+            "ci95_low": 12.259508,
+            "ci95_high": 13.321622
+          },
+          "throughput_per_hour": {
+            "mean": 198.677857,
+            "std": 6.16305,
+            "ci95_low": 197.823718,
+            "ci95_high": 199.531997
+          },
+          "utilization": {
+            "mean": 0.825343,
+            "std": 0.038361,
+            "ci95_low": 0.820026,
+            "ci95_high": 0.830659
+          },
+          "balk_rate": {
+            "mean": 0.027543,
+            "std": 0.022591,
+            "ci95_low": 0.024413,
+            "ci95_high": 0.030674
+          },
+          "jains_fairness_index": {
+            "mean": 0.270571,
+            "std": 0.04639,
+            "ci95_low": 0.264142,
+            "ci95_high": 0.277
+          },
+          "overtake_rate": {
+            "mean": 0.420428,
+            "std": 0.032469,
+            "ci95_low": 0.415928,
+            "ci95_high": 0.424928
+          },
+          "mean_jockeyed": 689.255
+        },
+        "priority_triage": {
+          "mean_wait": {
+            "mean": 1.380866,
+            "std": 0.499814,
+            "ci95_low": 1.311597,
+            "ci95_high": 1.450136
+          },
+          "median_wait": {
+            "mean": 0.343969,
+            "std": 0.322588,
+            "ci95_low": 0.299262,
+            "ci95_high": 0.388677
+          },
+          "p95_wait": {
+            "mean": 5.956536,
+            "std": 1.649542,
+            "ci95_low": 5.727925,
+            "ci95_high": 6.185147
+          },
+          "p99_wait": {
+            "mean": 9.139683,
+            "std": 2.600978,
+            "ci95_low": 8.779212,
+            "ci95_high": 9.500153
+          },
+          "throughput_per_hour": {
+            "mean": 199.072857,
+            "std": 6.2848,
+            "ci95_low": 198.201844,
+            "ci95_high": 199.94387
+          },
+          "utilization": {
+            "mean": 0.826843,
+            "std": 0.039306,
+            "ci95_low": 0.821395,
+            "ci95_high": 0.83229
+          },
+          "balk_rate": {
+            "mean": 0.025627,
+            "std": 0.022576,
+            "ci95_low": 0.022499,
+            "ci95_high": 0.028756
+          },
+          "jains_fairness_index": {
+            "mean": 0.293356,
+            "std": 0.061853,
+            "ci95_low": 0.284784,
+            "ci95_high": 0.301928
+          },
+          "overtake_rate": {
+            "mean": 0.300687,
+            "std": 0.071,
+            "ci95_low": 0.290847,
+            "ci95_high": 0.310527
+          },
+          "mean_jockeyed": 0.0,
+          "priority_mean_wait": {
+            "mean": 0.255436,
+            "std": 0.061499,
+            "ci95_low": 0.246913,
+            "ci95_high": 0.26396
+          },
+          "standard_mean_wait": {
+            "mean": 1.665122,
+            "std": 0.613243,
+            "ci95_low": 1.580132,
+            "ci95_high": 1.750111
+          }
+        }
+      },
+      "welch_tests_vs_single_fifo": {
+        "parallel_shortest_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": 0.02222,
+            "df": 397.1076,
+            "p_value": 0.982284,
+            "mean_diff": 0.001128,
+            "cohens_d": 0.002222,
+            "significance": "ns"
+          },
+          "p95_wait": {
+            "t_stat": 3.97959,
+            "df": 378.4207,
+            "p_value": 8.275492e-05,
+            "mean_diff": 0.627531,
+            "cohens_d": 0.397959,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": -0.492335,
+            "df": 396.7927,
+            "p_value": 0.622755,
+            "mean_diff": -0.312857,
+            "cohens_d": -0.049233,
+            "significance": "ns"
+          },
+          "jains_fairness_index": {
+            "t_stat": -21.598554,
+            "df": 342.1638,
+            "p_value": 7.053009e-66,
+            "mean_diff": -0.134465,
+            "cohens_d": -2.159855,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 77.898355,
+            "df": 199.0,
+            "p_value": 4.856083e-151,
+            "mean_diff": 0.278923,
+            "cohens_d": 7.789835,
+            "significance": "***"
+          }
+        },
+        "parallel_random_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": 5.149068,
+            "df": 396.8968,
+            "p_value": 4.129628e-07,
+            "mean_diff": 0.248574,
+            "cohens_d": 0.514907,
+            "significance": "***"
+          },
+          "p95_wait": {
+            "t_stat": 7.01758,
+            "df": 390.0346,
+            "p_value": 1.005455e-11,
+            "mean_diff": 1.050582,
+            "cohens_d": 0.701758,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": -0.614732,
+            "df": 397.998,
+            "p_value": 0.539083,
+            "mean_diff": -0.379286,
+            "cohens_d": -0.061473,
+            "significance": "ns"
+          },
+          "jains_fairness_index": {
+            "t_stat": -12.684097,
+            "df": 335.113,
+            "p_value": 2.226869e-30,
+            "mean_diff": -0.078157,
+            "cohens_d": -1.26841,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 183.121504,
+            "df": 199.0,
+            "p_value": 8.877924e-224,
+            "mean_diff": 0.420428,
+            "cohens_d": 18.31215,
+            "significance": "***"
+          }
+        },
+        "priority_triage_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": -0.39723,
+            "df": 397.9675,
+            "p_value": 0.691411,
+            "mean_diff": -0.019765,
+            "cohens_d": -0.039723,
+            "significance": "ns"
+          },
+          "p95_wait": {
+            "t_stat": 4.196155,
+            "df": 386.5181,
+            "p_value": 3.370998e-05,
+            "mean_diff": 0.639272,
+            "cohens_d": 0.419615,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": 0.025219,
+            "df": 397.8805,
+            "p_value": 0.979893,
+            "mean_diff": 0.015714,
+            "cohens_d": 0.002522,
+            "significance": "ns"
+          },
+          "jains_fairness_index": {
+            "t_stat": -8.134483,
+            "df": 386.2586,
+            "p_value": 5.712716e-15,
+            "mean_diff": -0.055373,
+            "cohens_d": -0.813448,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 59.892415,
+            "df": 199.0,
+            "p_value": 2.946636e-129,
+            "mean_diff": 0.300687,
+            "cohens_d": 5.989241,
+            "significance": "***"
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "scenario_id": "transit_rush_balking",
+        "title": "Rush-Hour Transit / High Load & Impatient Balking (rho=0.95)",
+        "title_zh": "高峰期交通安检 / 高负载与不耐烦弃队（rho=0.95）",
+        "description": "4 servers, offered load rho=0.95, exponential service times, strict balking threshold=10, jockeying enabled.",
+        "num_servers": 4,
+        "arrival_rate": 3.8,
+        "service_rate": 1.0,
+        "service_dist": "exponential",
+        "service_cv": 1.0,
+        "balking_threshold": 10,
+        "jockeying": true,
+        "priority_fraction": 0.2,
+        "horizon": 480.0,
+        "warmup": 60.0
+      },
+      "offered_load_rho": 0.95,
+      "num_seeds": 200,
+      "seed_range": [
+        1000,
+        1199
+      ],
+      "policies": {
+        "single_fifo": {
+          "mean_wait": {
+            "mean": 0.980201,
+            "std": 0.134614,
+            "ci95_low": 0.961545,
+            "ci95_high": 0.998857
+          },
+          "median_wait": {
+            "mean": 0.765748,
+            "std": 0.192208,
+            "ci95_low": 0.739109,
+            "ci95_high": 0.792386
+          },
+          "p95_wait": {
+            "mean": 2.801382,
+            "std": 0.237751,
+            "ci95_low": 2.768432,
+            "ci95_high": 2.834332
+          },
+          "p99_wait": {
+            "mean": 3.642388,
+            "std": 0.347143,
+            "ci95_low": 3.594277,
+            "ci95_high": 3.690499
+          },
+          "throughput_per_hour": {
+            "mean": 216.037857,
+            "std": 4.549401,
+            "ci95_low": 215.407354,
+            "ci95_high": 216.66836
+          },
+          "utilization": {
+            "mean": 0.900301,
+            "std": 0.019758,
+            "ci95_low": 0.897562,
+            "ci95_high": 0.903039
+          },
+          "balk_rate": {
+            "mean": 0.055387,
+            "std": 0.017207,
+            "ci95_low": 0.053003,
+            "ci95_high": 0.057772
+          },
+          "jains_fairness_index": {
+            "mean": 0.510569,
+            "std": 0.047648,
+            "ci95_low": 0.503966,
+            "ci95_high": 0.517173
+          },
+          "overtake_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_jockeyed": 0.0
+        },
+        "parallel_shortest": {
+          "mean_wait": {
+            "mean": 0.976877,
+            "std": 0.136574,
+            "ci95_low": 0.957949,
+            "ci95_high": 0.995805
+          },
+          "median_wait": {
+            "mean": 0.54187,
+            "std": 0.149645,
+            "ci95_low": 0.52113,
+            "ci95_high": 0.562609
+          },
+          "p95_wait": {
+            "mean": 3.422641,
+            "std": 0.312727,
+            "ci95_low": 3.3793,
+            "ci95_high": 3.465982
+          },
+          "p99_wait": {
+            "mean": 5.152904,
+            "std": 0.463586,
+            "ci95_low": 5.088655,
+            "ci95_high": 5.217153
+          },
+          "throughput_per_hour": {
+            "mean": 216.083571,
+            "std": 4.512458,
+            "ci95_low": 215.458188,
+            "ci95_high": 216.708955
+          },
+          "utilization": {
+            "mean": 0.900363,
+            "std": 0.020195,
+            "ci95_low": 0.897564,
+            "ci95_high": 0.903161
+          },
+          "balk_rate": {
+            "mean": 0.055191,
+            "std": 0.016799,
+            "ci95_low": 0.052863,
+            "ci95_high": 0.05752
+          },
+          "jains_fairness_index": {
+            "mean": 0.396112,
+            "std": 0.037865,
+            "ci95_low": 0.390864,
+            "ci95_high": 0.40136
+          },
+          "overtake_rate": {
+            "mean": 0.333642,
+            "std": 0.030409,
+            "ci95_low": 0.329428,
+            "ci95_high": 0.337856
+          },
+          "mean_jockeyed": 500.79
+        },
+        "parallel_random": {
+          "mean_wait": {
+            "mean": 1.155331,
+            "std": 0.120224,
+            "ci95_low": 1.138669,
+            "ci95_high": 1.171993
+          },
+          "median_wait": {
+            "mean": 0.759166,
+            "std": 0.125781,
+            "ci95_low": 0.741734,
+            "ci95_high": 0.776598
+          },
+          "p95_wait": {
+            "mean": 3.669979,
+            "std": 0.277083,
+            "ci95_low": 3.631578,
+            "ci95_high": 3.70838
+          },
+          "p99_wait": {
+            "mean": 5.463593,
+            "std": 0.437929,
+            "ci95_low": 5.4029,
+            "ci95_high": 5.524285
+          },
+          "throughput_per_hour": {
+            "mean": 214.328571,
+            "std": 4.449076,
+            "ci95_low": 213.711972,
+            "ci95_high": 214.945171
+          },
+          "utilization": {
+            "mean": 0.8932,
+            "std": 0.019763,
+            "ci95_low": 0.890461,
+            "ci95_high": 0.895939
+          },
+          "balk_rate": {
+            "mean": 0.062844,
+            "std": 0.017693,
+            "ci95_low": 0.060392,
+            "ci95_high": 0.065296
+          },
+          "jains_fairness_index": {
+            "mean": 0.457362,
+            "std": 0.028694,
+            "ci95_low": 0.453385,
+            "ci95_high": 0.461339
+          },
+          "overtake_rate": {
+            "mean": 0.452807,
+            "std": 0.01914,
+            "ci95_low": 0.450155,
+            "ci95_high": 0.45546
+          },
+          "mean_jockeyed": 742.775
+        },
+        "priority_triage": {
+          "mean_wait": {
+            "mean": 0.97291,
+            "std": 0.133526,
+            "ci95_low": 0.954404,
+            "ci95_high": 0.991415
+          },
+          "median_wait": {
+            "mean": 0.550279,
+            "std": 0.160416,
+            "ci95_low": 0.528047,
+            "ci95_high": 0.572511
+          },
+          "p95_wait": {
+            "mean": 3.210335,
+            "std": 0.27305,
+            "ci95_low": 3.172493,
+            "ci95_high": 3.248177
+          },
+          "p99_wait": {
+            "mean": 4.29307,
+            "std": 0.391629,
+            "ci95_low": 4.238794,
+            "ci95_high": 4.347346
+          },
+          "throughput_per_hour": {
+            "mean": 216.184286,
+            "std": 4.448559,
+            "ci95_low": 215.567758,
+            "ci95_high": 216.800813
+          },
+          "utilization": {
+            "mean": 0.900402,
+            "std": 0.019767,
+            "ci95_low": 0.897662,
+            "ci95_high": 0.903141
+          },
+          "balk_rate": {
+            "mean": 0.054745,
+            "std": 0.016822,
+            "ci95_low": 0.052413,
+            "ci95_high": 0.057076
+          },
+          "jains_fairness_index": {
+            "mean": 0.434485,
+            "std": 0.03928,
+            "ci95_low": 0.429041,
+            "ci95_high": 0.439929
+          },
+          "overtake_rate": {
+            "mean": 0.316811,
+            "std": 0.038876,
+            "ci95_low": 0.311423,
+            "ci95_high": 0.322199
+          },
+          "mean_jockeyed": 0.0,
+          "priority_mean_wait": {
+            "mean": 0.227721,
+            "std": 0.024417,
+            "ci95_low": 0.224337,
+            "ci95_high": 0.231105
+          },
+          "standard_mean_wait": {
+            "mean": 1.16003,
+            "std": 0.162664,
+            "ci95_low": 1.137486,
+            "ci95_high": 1.182574
+          }
+        }
+      },
+      "welch_tests_vs_single_fifo": {
+        "parallel_shortest_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": -0.245159,
+            "df": 397.9169,
+            "p_value": 0.80646,
+            "mean_diff": -0.003324,
+            "cohens_d": -0.024516,
+            "significance": "ns"
+          },
+          "p95_wait": {
+            "t_stat": 22.365149,
+            "df": 371.4331,
+            "p_value": 8.653244e-71,
+            "mean_diff": 0.621259,
+            "cohens_d": 2.236515,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": 0.100893,
+            "df": 397.9735,
+            "p_value": 0.919686,
+            "mean_diff": 0.045714,
+            "cohens_d": 0.010089,
+            "significance": "ns"
+          },
+          "jains_fairness_index": {
+            "t_stat": -26.596095,
+            "df": 378.6833,
+            "p_value": 1.17044e-88,
+            "mean_diff": -0.114457,
+            "cohens_d": -2.65961,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 155.164175,
+            "df": 199.0,
+            "p_value": 1.466948e-209,
+            "mean_diff": 0.333642,
+            "cohens_d": 15.516417,
+            "significance": "***"
+          }
+        },
+        "parallel_random_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": 13.722545,
+            "df": 393.0194,
+            "p_value": 2.747558e-35,
+            "mean_diff": 0.17513,
+            "cohens_d": 1.372254,
+            "significance": "***"
+          },
+          "p95_wait": {
+            "t_stat": 33.644765,
+            "df": 389.0229,
+            "p_value": 3.090867e-117,
+            "mean_diff": 0.868597,
+            "cohens_d": 3.364477,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": -3.798819,
+            "df": 397.8023,
+            "p_value": 0.000168,
+            "mean_diff": -1.709286,
+            "cohens_d": -0.379882,
+            "significance": "***"
+          },
+          "jains_fairness_index": {
+            "t_stat": -13.52845,
+            "df": 326.563,
+            "p_value": 2.046383e-33,
+            "mean_diff": -0.053207,
+            "cohens_d": -1.352845,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 334.574944,
+            "df": 199.0,
+            "p_value": 1.089657e-275,
+            "mean_diff": 0.452807,
+            "cohens_d": 33.457494,
+            "significance": "***"
+          }
+        },
+        "priority_triage_vs_single_fifo": {
+          "mean_wait": {
+            "t_stat": -0.543843,
+            "df": 397.9738,
+            "p_value": 0.586854,
+            "mean_diff": -0.007291,
+            "cohens_d": -0.054384,
+            "significance": "ns"
+          },
+          "p95_wait": {
+            "t_stat": 15.974135,
+            "df": 390.6093,
+            "p_value": 1.452873e-44,
+            "mean_diff": 0.408953,
+            "cohens_d": 1.597414,
+            "significance": "***"
+          },
+          "throughput_per_hour": {
+            "t_stat": 0.32545,
+            "df": 397.8002,
+            "p_value": 0.745012,
+            "mean_diff": 0.146429,
+            "cohens_d": 0.032545,
+            "significance": "ns"
+          },
+          "jains_fairness_index": {
+            "t_stat": -17.424614,
+            "df": 384.0243,
+            "p_value": 1.606453e-50,
+            "mean_diff": -0.076084,
+            "cohens_d": -1.742461,
+            "significance": "***"
+          },
+          "overtake_rate": {
+            "t_stat": 115.247588,
+            "df": 199.0,
+            "p_value": 3.834202e-184,
+            "mean_diff": 0.316811,
+            "cohens_d": 11.524759,
+            "significance": "***"
+          }
+        }
+      }
+    }
+  ]
+}

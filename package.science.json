@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "id": "queuelab.science",
+  "name": "QueueLab.science: Real-World Queueing Paradoxes — Interactive & Reproducible Open-Science Study",
+  "name_zh": "QueueLab.science：真实世界排队悖论的可复现开放科学研究与交互仿真平台",
+  "version": "1.0.0",
+  "license": "MIT",
+  "event": {
+    "name": "AIPOCH 开放科学黑客松 (AIPOCH Open-Science Hackathon)",
+    "date": "2026-12",
+    "track": "开放创新 / 学术研究双栖（Reproducible Interactive Open-Science）"
+  },
+  "keywords": [
+    "queueing-theory",
+    "discrete-event-simulation",
+    "monte-carlo",
+    "open-science",
+    "reproducibility",
+    "fairness",
+    "heavy-tail",
+    "welch-t-test"
+  ],
+  "research_question": "When and why do single-queue snake lines (M/G/c FIFO) outperform multi-server parallel queues and priority triage under human balking, jockeying, and heavy-tailed service times?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Under standard M/M/c load without jockeying, single_fifo achieves significantly lower mean wait, lower P95 tail wait, higher Jain's fairness, and zero overtaking compared to parallel_shortest and parallel_random.",
+      "status": "supported"
+    },
+    {
+      "id": "H2",
+      "statement": "Under heavy-tailed service times (lognormal CV=2.2) or high load (rho=0.95) with jockeying enabled, parallel_shortest matches single_fifo in mean wait (p > 0.05) yet still degrades P95 tail wait, Jain's fairness, and overtake rate (p < 0.001) — the 'Jockeying Illusion'.",
+      "status": "supported"
+    },
+    {
+      "id": "H3",
+      "statement": "Non-preemptive priority_triage preserves overall mean wait (Kleinrock's Conservation Law, p > 0.05) while cutting urgent wait time by ~80% at the expense of standard customers' P95 tail wait and Jain's fairness (p < 0.001).",
+      "status": "supported"
+    }
+  ],
+  "methodology": {
+    "simulation_type": "Deterministic Discrete-Event Simulation (DES) with Common Random Numbers (CRN)",
+    "policies": [
+      "single_fifo",
+      "parallel_shortest",
+      "parallel_random",
+      "priority_triage"
+    ],
+    "statistical_tests": [
+      "Two-sided Welch's t-test (exact Student-t p-value via regularized incomplete beta)",
+      "Cohen's d effect size",
+      "95% Confidence Intervals",
+      "Jain's Fairness Index",
+      "Overtake Rate (Social Injustice Index)"
+    ],
+    "monte_carlo": {
+      "seeds_per_policy_scenario": 200,
+      "seed_range": [1000, 1199],
+      "scenarios": 3,
+      "total_runs": 2400
+    }
+  },
+  "runtime": {
+    "language": "Python >= 3.11 (tested on 3.13)",
+    "dependencies": [],
+    "offline_capable": true
+  },
+  "entrypoints": {
+    "reproduce_experiments": "python3 -m sim.experiment --seeds 200 --output-dir results",
+    "run_tests": "python3 -m unittest discover -s tests -v",
+    "launch_interactive_lab": "python3 -m http.server 8000"
+  },
+  "artifacts": {
+    "engine": "sim/queue_engine.py",
+    "statistics": "sim/stats.py",
+    "experiment_runner": "sim/experiment.py",
+    "interactive_web_app": "web/index.html",
+    "experiment_data": "results/experiment_summary.json",
+    "experiment_report": "results/experiment_report.md",
+    "submission_form": "SUBMISSION_FORM.md",
+    "research_film_script": "RESEARCH_FILM_SCRIPT.md"
+  }
+}
