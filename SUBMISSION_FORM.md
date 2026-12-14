@@ -4,9 +4,17 @@
 
 - **项目名称**：QueueLab.science —— 真实世界排队悖论的可复现开放科学研究与交互仿真平台
 - **参赛赛道**：开放创新 / 学术研究双栖（Reproducible Interactive Open-Science）
+- **开源仓库**：`https://github.com/BothSavage/queuelab-open-science`
 - **开源协议**：MIT License
 - **研究清单**：[`package.science.json`](package.science.json)
+- **一键复现脚本**：[`reproduce.sh`](reproduce.sh)
+- **开放科学短片**：`05-aipoch-queuelab-research-film.mp4`（1080p 30fps 中文配音 + 字幕 + 真实交互界面演示，见 [`RESEARCH_FILM_SCRIPT.md`](RESEARCH_FILM_SCRIPT.md)）
 - **技术栈**：纯 Python 3.13 标准库（零第三方依赖，完全离线可复现）+ 原生 HTML5 Canvas & SVG 交互可视化
+
+### 报名表快速复制（12-14 23:59 截止）
+
+- **一句话简介**：基于零依赖离散事件仿真与同源随机流（2,400 次蒙特卡洛实验 + 纯 Python Welch's t-test），量化揭示医院重尾分布与高峰期换队中的“排队悖论”，并提供浏览器直开的 2×2 交互式开放科学实验室。
+- **团队/个人**：Both Savage（`bothsavage@gmail.com` · GitHub: `https://github.com/BothSavage`）
 
 ---
 

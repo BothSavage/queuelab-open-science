@@ -1173,9 +1173,39 @@
       requestAnimationFrame(tick);
     }
 
+    // Support optional URL query params for reproducible deep-links:
+    //   ?preset=cafe|hospital|transit&tab=0|1|2&warmup=45
+    const urlParams = new URLSearchParams(window.location.search);
+    const presetParam = urlParams.get("preset");
+    if (presetParam && PRESETS[presetParam]) {
+      Object.assign(cfg, PRESETS[presetParam]);
+      document.querySelectorAll(".preset-btn").forEach((b) => {
+        b.classList.toggle("active-tab", b.dataset.preset === presetParam);
+      });
+    }
+    const tabParam = parseInt(urlParams.get("tab"), 10);
+    if (!Number.isNaN(tabParam) && tabParam >= 0 && tabParam <= 2) {
+      currentMcIdx = tabParam;
+      document.querySelectorAll(".mc-tab").forEach((b) => {
+        b.classList.toggle("active-tab", parseInt(b.dataset.idx, 10) === tabParam);
+      });
+    }
+
     syncInputsFromCfg();
     initSimulation();
-    renderMcTable(0);
+    const warmupParam = parseFloat(urlParams.get("warmup"));
+    if (!Number.isNaN(warmupParam) && warmupParam > 0) {
+      const steps = Math.min(400, Math.ceil(warmupParam / 0.25));
+      for (let i = 0; i < steps; i++) stepSimulation(0.25);
+      document.getElementById("sim-clock").textContent = `${simTime.toFixed(1)} min`;
+      for (const p of POLICY_LIST) {
+        drawWorld(p);
+        updateMetricsStrip(p);
+      }
+      renderHistogramSVG();
+      renderComparisonBarsSVG();
+    }
+    renderMcTable(currentMcIdx);
     requestAnimationFrame(tick);
   </script>
 </body>

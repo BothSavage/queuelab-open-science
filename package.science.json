@@ -5,6 +5,14 @@
   "name_zh": "QueueLab.science：真实世界排队悖论的可复现开放科学研究与交互仿真平台",
   "version": "1.0.0",
   "license": "MIT",
+  "repository": "https://github.com/BothSavage/queuelab-open-science",
+  "authors": [
+    {
+      "name": "Both Savage",
+      "email": "bothsavage@gmail.com",
+      "github": "https://github.com/BothSavage"
+    }
+  ],
   "event": {
     "name": "AIPOCH 开放科学黑客松 (AIPOCH Open-Science Hackathon)",
     "date": "2026-12",
@@ -66,6 +74,7 @@
     "offline_capable": true
   },
   "entrypoints": {
+    "reproduce_all": "./reproduce.sh",
     "reproduce_experiments": "python3 -m sim.experiment --seeds 200 --output-dir results",
     "run_tests": "python3 -m unittest discover -s tests -v",
     "launch_interactive_lab": "python3 -m http.server 8000"
@@ -74,10 +83,12 @@
     "engine": "sim/queue_engine.py",
     "statistics": "sim/stats.py",
     "experiment_runner": "sim/experiment.py",
+    "reproduce_script": "reproduce.sh",
     "interactive_web_app": "web/index.html",
     "experiment_data": "results/experiment_summary.json",
     "experiment_report": "results/experiment_report.md",
     "submission_form": "SUBMISSION_FORM.md",
-    "research_film_script": "RESEARCH_FILM_SCRIPT.md"
+    "research_film_script": "RESEARCH_FILM_SCRIPT.md",
+    "research_film_spec": "1080p 30fps H.264/AAC Chinese Research Film (05-aipoch-queuelab-research-film.mp4)"
   }
 }

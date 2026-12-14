@@ -1,6 +1,6 @@
 # QueueLab.science — Monte Carlo Queueing Paradox Experiment Report
 
-- **Generated (UTC)**: `2026-12-12T15:46:13Z`
+- **Generated (UTC)**: `2026-12-14T01:20:04Z`
 - **Seeds per policy/scenario**: `200` (Common Random Numbers, seeds `1000..1199`)
 - **Total simulation runs**: `2400`
 - **Engine**: Pure Python 3 standard library (`sim/queue_engine.py`, `sim/stats.py`)
